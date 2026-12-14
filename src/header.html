@@ -1,0 +1,84 @@
+  <div class="bar">
+    <svg class="skyline" viewBox="0 0 1024 112" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ld-sky" x1="0" y1="0" x2=".08" y2="1">
+          <stop stop-color="var(--zenith)"/><stop offset="1" stop-color="var(--horizon)"/>
+        </linearGradient>
+        <linearGradient id="ld-mist">
+          <stop class="sky-fade"/><stop offset=".38" class="sky-fade" stop-opacity=".94"/><stop offset="1" class="sky-fade" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="ld-window" width="12" height="9" patternUnits="userSpaceOnUse">
+          <path fill="var(--cloud)" d="M1 2h8v4H1z"/>
+        </pattern>
+        <pattern id="ld-fence" width="28" height="24" patternUnits="userSpaceOnUse">
+          <path stroke="var(--roof)" stroke-width="1.6" fill="none" d="M0 3h28M3 3v21M0 10h28"/>
+        </pattern>
+        <pattern id="ld-tiles" width="33" height="29" patternUnits="userSpaceOnUse">
+          <path d="M0 0h32L16 28Z" fill="#8bdfff" opacity=".48"/>
+          <path d="M0 0h16L8 14Z" fill="#fff" opacity=".42"/>
+        </pattern>
+        <g id="ld-cloud">
+          <path fill="var(--cloudshade)" d="M0 40q9-8 24-7q-2-7 9-6q7-16 22-13q11-9 25-5q16-19 37-14q16-15 45-14q40 5 43 35q16-8 22 3q27 1 38 16l37 7h-103l-20 5z"/>
+          <path fill="var(--cloud)" d="M0 40q9-8 24-7q-2-7 9-6q7-16 22-13q11-9 25-5q16-19 37-14q16-15 45-14q40 5 43 35q16-8 22 3q22 4 25 11l-51-1l6-3q-28 6-34-4l-9 3q9-6 6-12q-4 6-22 5q-7 12-30 10q1-12 18-16q-22 2-31 14q-19-3-25 2q8-10 15-8q-21-3-30 10q-16-2-22 5Z"/>
+        </g>
+        <path id="ld-twinkle" d="M0-8 1.4-1.4 6 0 1.4 1.4 0 8-1.4 1.4-6 0-1.4-1.4Z"/>
+      </defs>
+      <path fill="url(#ld-sky)" d="M0 0h1024v112H0z"/>
+      <g fill="#fff" opacity=".8">
+        <path d="M173 114 651 0h11L238 104zM296 106 679 0h3ZM756 89 994 0h7zM735 91 980 0h2Z"/>
+        <use href="#ld-twinkle" x="690" y="32"/><use href="#ld-twinkle" x="265" y="17"/>
+        <g class="stars"><use href="#ld-twinkle" x="518" y="17"/><use href="#ld-twinkle" x="856" y="28"/><use href="#ld-twinkle" x="951" y="10"/>
+          <path d="M769 41h2v2h-2zM718 18h3v3h-3zM555 10h2v2h-2zM810 12h2v2h-2zM326 20h3v3h-3zM607 19h2v2h-2zM985 34h2v2h-2zM894 20h3v3h-3z"/>
+        </g>
+      </g>
+      <use href="#ld-cloud" transform="translate(174 64) scale(.82 .7)"/>
+      <use href="#ld-cloud" transform="translate(498 68) scale(.86 .6)"/>
+      <use href="#ld-cloud" transform="translate(633 72) scale(1.05 .64)"/>
+      <use href="#ld-cloud" transform="translate(880 40) scale(1.14 .94)"/>
+      <path d="M0 97h237v-9h18v-7h20v-9h9V55h6v-5h5v17h8V56h12v27h17V68h26v22h37v22H0zM482 111V88h47V72h9v8h44V66h13v24h32V76h17v10h14V53h12v29h30V71h27V49h9v-6h9v38h35V63h13v33h28V77h21v20h26V85h16V72h12v23h17V68h24V53h20v-8h11v32h16V61h40v51z" fill="var(--town)" opacity=".75"/>
+      <g fill="var(--roof)" opacity=".64">
+        <path d="M590 114v-10l94-7V84l40-2V64h22v15l73-5v-3h9v7h22v36z"/>
+        <path fill="url(#ld-window)" d="M688 91h144v22H688z"/>
+        <path d="M883 116V85l52-3V63l70-6V40h19v72z"/>
+        <path fill="url(#ld-window)" d="M945 68h79v44h-79z"/>
+        <path d="M236 112V89h44V74h28V53h36V42h6v11h12v30h17v29z"/>
+        <path fill="url(#ld-window)" d="M312 59h43v42h-43z"/>
+      </g>
+      <g stroke="var(--roof)" stroke-linejoin="round" fill="none" opacity=".94">
+        <path d="M762 97 791 39h10l25 58M770 82l43-8-33-8 24-10-20-3 16-12M798 36V7M793 34V17" stroke-width="1.7"/>
+        <path d="M785 38h23m-29 17h34m-45 24h53" stroke-width="4"/>
+        <path d="m791 39-7-4h24l-7 4zm5-5 1-14m-4 6h8m-16 8v-5m20 5v-5"/>
+      </g>
+      <g transform="translate(674 105) skewY(-3)">
+        <path fill="url(#ld-fence)" d="M0 0h370v24H0z"/>
+        <path fill="var(--roof)" d="M0 21h360v14H0z"/>
+      </g>
+      <path fill="url(#ld-mist)" d="M0 0h441v112H0z"/>
+      <path d="M0 0h88L0 63zm191 112L297 0h45L238 112zM840 112l129-112h55v12l-116 100z" fill="url(#ld-tiles)" opacity=".55"/>
+      <path d="M264 112 348 0h20l-84 112zM830 112l85-112h18l-84 112zM984 112l40-58v58Z" fill="#fff" opacity=".24"/>
+      <path d="M261 112 346 0M818 112 904 0M992 112l32-47" stroke="#fff" opacity=".75"/>
+      <g transform="translate(660 23) rotate(-19)" fill="#fff">
+        <path d="M-22-6 16-1-14 8l3-7z"/><path d="M-10 1 16-1-5 4l-6 8z" fill="#73bce6"/><path d="M-8 3 16-1-1 9Z"/>
+        <path d="M-23 3q-31 10-65 0" fill="none" stroke="#fff" stroke-dasharray="3 5" stroke-width="1.4"/>
+      </g>
+    </svg>
+    <div class="brand">
+      <svg class="orbit" viewBox="0 0 144 65" fill="none" aria-hidden="true">
+        <ellipse cx="69" cy="32" rx="58" ry="12" transform="rotate(-19 69 32)" stroke="#24ceff" stroke-width="2.5"/>
+        <path d="M110 6l25 29M132 8l-20 23" stroke="#245489" stroke-width="2"/>
+        <path d="M128 3l3 7 8 2-8 2-3 7-2-7-8-2 8-2Z" fill="#24ceff"/>
+      </svg>
+      <b>Log</b>Dock<small>日志档案室</small>
+    </div>
+    <div class="duty">
+    <button type="button" class="change-guide" aria-label="切换下一位看板娘" title="切换下一位看板娘">
+      <img class="mascot" data-portrait alt="" draggable="false">
+
+    </button>
+    <div class="dialog">
+      <span class="signature" aria-live="polite"><i data-lucide="audio-lines" aria-hidden="true"></i><b data-name>LogDock</b></span>
+      <button type="button" class="speech" data-brief></button>
+    </div>
+    </div>
+    <div class="roster" role="group" aria-label="切换看板娘"></div>
+  </div>

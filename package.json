@@ -1,0 +1,19 @@
+{
+  "name": "logdock",
+  "private": true,
+  "version": "0.2.0",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "desktop": "npm run build && cargo build --manifest-path src-tauri/Cargo.toml --locked --release",
+    "test:ui": "node --test scripts/check.mjs",
+    "test": "npm run test:ui && cargo test --manifest-path src-tauri/Cargo.toml --locked"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.8.0",
+    "lucide": "^0.562.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "typescript": "~5.9.3"
+  }
+}

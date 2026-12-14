@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LogDock · 日志档案室</title>
+  <link rel="stylesheet" href="main.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+<div id="dock">
+  <!-- header -->
+  <div class="strip">
+    <div class="sources" role="group" aria-label="已打开的日志"></div>
+    <button id="compare" title="跨文件时间线"><i data-lucide="git-merge"></i>时间线</button>
+    <button id="open" title="打开日志"><i data-lucide="folder-open"></i>打开日志</button>
+  </div>
+  <div class="identity" hidden>
+    <i data-lucide="messages-square"></i><span>微信附件</span><span class="space"></span>
+    <label for="sender">发送人</label><input id="sender" maxlength="24" placeholder="待标注">
+    <button id="mark" title="保存发送人"><i data-lucide="check"></i>标注</button>
+  </div>
+  <div class="toolbar">
+    <div class="search">
+      <i data-lucide="search"></i>
+      <input type="search" id="query" aria-label="搜索日志" spellcheck="false" autocomplete="off" placeholder="搜索日志、接口、参数或请求 ID" maxlength="500">
+      <div id="matches" hidden>
+        <span id="matchCount"></span>
+        <button class="icon" id="previous" title="上一条匹配"><i data-lucide="chevron-up"></i></button>
+        <button class="icon" id="next" title="下一条匹配"><i data-lucide="chevron-down"></i></button>
+      </div>
+      <button class="icon" id="case" title="区分大小写"><i data-lucide="case-sensitive"></i></button>
+      <button class="icon" id="regex" title="正则表达式"><i data-lucide="regex"></i></button>
+      <button class="icon" id="star" data-star title="收藏搜索"><i data-lucide="star"></i></button>
+    </div>
+    <span class="state" id="follow">未打开</span>
+    <button class="icon" id="pause" data-pause title="暂停跟随"><i data-lucide="pause"></i></button>
+    <div class="tools">
+      <button class="icon" id="goto" title="跳转到原始行号"><i data-lucide="hash"></i></button>
+      <button class="icon" id="night" title="夜间模式"><i data-lucide="moon"></i></button>
+      <button class="icon" id="slim" title="精简模式"><i data-lucide="panel-right"></i></button>
+      <button class="icon" id="options" title="本机偏好"><i data-lucide="settings-2"></i></button>
+    </div>
+  </div>
+  <div class="body">
+    <nav aria-label="筛选日志">
+      <div class="section">快捷筛选</div>
+      <div class="filters" id="filters"></div>
+      <div class="saved" id="pinned" hidden>
+        <div class="section">本次书签<span class="space"></span><span id="pinCount"></span></div>
+        <div id="pins"></div>
+      </div>
+      <div class="saved">
+        <div class="section">常用搜索</div>
+        <div class="filters" data-favorites id="favorites"></div>
+      </div>
+      <div class="saved" id="recent">
+        <div class="section">最近搜索<button class="icon" title="清除搜索历史" id="clear"><i data-lucide="trash-2"></i></button></div>
+        <div id="history"></div>
+      </div>
+    </nav>
+    <main>
+      <div id="contextBar" hidden>
+        <button id="return" title="返回筛选结果"><i data-lucide="arrow-left"></i><span>返回结果</span></button>
+        <span class="space"></span><span class="truncate" id="focusLine"></span>
+      </div>
+      <div class="row cols"><span>时间</span><span>类型</span><span>日志内容</span></div>
+      <div id="viewport" tabindex="0" aria-label="日志列表">
+        <div id="space"><div id="rows"></div></div>
+        <div class="empty" id="empty"></div>
+      </div>
+    </main>
+    <aside>
+      <div id="detail"></div>
+      <div id="settings" hidden>
+        <div class="hdr">本机偏好<button class="icon" id="back" title="关闭偏好"><i data-lucide="x"></i></button></div>
+        <div class="section">编辑器日志</div>
+        <button id="editor" class="link"><i data-lucide="file-search"></i><span>指定日志文件</span></button>
+        <label class="opt">随编辑器启动<input id="auto" type="checkbox"></label>
+        <label class="opt">窗口置顶<input id="top" type="checkbox"></label>
+        <label class="opt">搜索历史保留<select id="retention">
+          <option value="7">7 天</option><option value="30">30 天</option><option value="90">90 天</option><option value="0">不记录</option>
+        </select></label>
+        <label class="opt">日志字号<select id="font">
+          <option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="16">16 px</option>
+        </select></label>
+        <label class="opt">显示看板娘<input id="showGuide" type="checkbox"></label>
+      </div>
+    </aside>
+  </div>
+  <footer class="foot">
+    <span class="state"><i data-lucide="shield-check"></i>仅本机</span>
+    <span id="size"></span>
+    <span class="space"></span><span id="count"></span><span class="wideOnly">UTF-8</span>
+  </footer>
+  <div id="notice" hidden role="status"></div>
+  <dialog id="saveDialog">
+    <form method="dialog">
+      <div class="hdr">收藏搜索</div>
+      <div class="path" id="saveText"></div>
+      <input id="saveName" aria-label="收藏名称" placeholder="收藏名称" maxlength="48" autocomplete="off">
+      <div class="actions"><button value="cancel" type="button" id="cancel">取消</button><button value="save" class="link"><i data-lucide="star"></i>收藏</button></div>
+    </form>
+  </dialog>
+  <dialog id="jumpDialog">
+    <form method="dialog">
+      <div class="hdr">定位原文<span class="ref" id="lineLimit"></span></div>
+      <input type="number" min="1" required id="lineNumber" aria-label="原始行号" placeholder="行号">
+      <div class="actions"><button type="button" id="jumpCancel">取消</button><button value="go" class="link"><i data-lucide="locate-fixed"></i>定位</button></div>
+    </form>
+  </dialog>
+  <dialog id="timeline" aria-labelledby="timelineTitle">
+    <div class="hdr" id="timelineTitle">跨文件时间线<span class="space"></span>
+      <label class="alignClock" title="仅按时分秒排序，忽略日期"><input id="timeOnly" type="checkbox">仅对时</label>
+      <span class="zone"></span>
+      <button class="icon" id="closeTime" title="关闭时间线"><i data-lucide="x"></i></button>
+    </div>
+    <form id="compareForm">
+      <div class="search">
+        <i data-lucide="search"></i>
+        <input type="search" id="compareText" maxlength="500" placeholder="搜索所有选中的日志" aria-label="时间线搜索" spellcheck="false" autocomplete="off">
+        <button type="button" class="icon" id="timeCase" title="区分大小写"><i data-lucide="case-sensitive"></i></button>
+        <button type="button" class="icon" id="timeRegex" title="正则表达式"><i data-lucide="regex"></i></button>
+      </div>
+      <select id="compareFilter" aria-label="日志分类">
+        <option value="0">全部日志</option><option value="1">错误</option><option value="2">警告</option>
+        <option value="3">请求与回包</option><option value="4">Lua</option>
+      </select>
+      <div class="interval">
+        <input id="from" aria-label="起始时间" title="起始时间，时:分:秒" placeholder="开始时间" maxlength="8" autocomplete="off">
+        <span>至</span>
+        <input id="until" aria-label="截止时间" title="截止时间，时:分:秒" placeholder="结束时间" maxlength="8" autocomplete="off">
+      </div>
+      <button class="link" id="runTime" type="submit"><i data-lucide="git-merge"></i>查询</button>
+    </form>
+    <div class="canvas">
+      <div class="filelist">
+        <div class="section">日志来源<span class="space"></span>校时 (秒)</div>
+        <div id="inputs"></div>
+      </div>
+      <div id="results" tabindex="0"></div>
+    </div>
+    <div class="timelineFoot">
+      <span id="status" role="status"></span>
+      <span class="space"></span>
+      <button class="icon" id="prevPage" title="上一页"><i data-lucide="chevron-left"></i></button>
+      <span id="pageNo"></span>
+      <button class="icon" id="nextPage" title="下一页"><i data-lucide="chevron-right"></i></button>
+      <button class="link" id="exportPage" title="本页脱敏预览"><i data-lucide="shield-check"></i>分享本页</button>
+    </div>
+  </dialog>
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
+    <div class="hdr" id="shareTitle">脱敏预览<button class="icon" id="closeShare" title="关闭预览"><i data-lucide="x"></i></button></div>
+    <div class="review" id="review"></div>
+    <textarea id="excerpt" spellcheck="false" autocomplete="off" aria-label="待复制的片段"></textarea>
+    <div class="actions">
+      <span id="shareStatus" role="status"></span><span class="space"></span>
+      <button class="link" id="copyReview"><i data-lucide="copy"></i>复制预览</button>
+    </div>
+  </dialog>
+</div>
+</body>
+</html>
