@@ -1,6 +1,52 @@
-# LogDock 0.2.0
+# LogDock · 日志档案室
 
-独立的 Windows 日志阅读器。使用 Rust、Tauri 2、TypeScript 和 SQLite。不需要修改编辑器，也不需要将日志发送给服务器。
+LogDock 是一款 Windows 本地日志阅读器。开发时可以实时跟随编辑器输出，复现问题时可以把客户端、网关和服务端日志放到同一条时间线上，沿着请求编号查出哪一步失败了。日志在本机处理，无需搭建服务器。
+
+**v0.2.0** · Windows x64 · Rust / Tauri 2 / TypeScript / SQLite
+
+[快速上手](#快速上手) · [排查示例](#排查示例) · [编辑器联动](#编辑器联动) · [分享与隐私](#分享与隐私) · [从源码构建](#构建与验证)
+
+![LogDock 主界面，左侧按错误和请求筛选，中间查看日志，右侧查看格式化的 409 回包](docs/overview.png)
+
+## 适用场景
+
+| 遇到的问题 | 在 LogDock 里怎么查 |
+| --- | --- |
+| 调试时编辑器输出刷得太快 | 指定编辑器日志，筛选错误、警告或 Lua。向上滚动暂停跟随，按 `Ctrl+End` 回到最新行。 |
+| 测试同事发来多份同名日志 | 拖入文件，给微信附件手动标注发送人。用 `Ctrl+Tab` 切换文件，按 `Ctrl+B` 标记关键行。 |
+| 同一接口有时成功，有时失败 | 把成功回包设为对比基准，再选中失败回包，查看 JSON 里新增、缺失或变化的字段。 |
+| 客户端报错，想知道请求到没到服务端 | 打开多份日志，按 `Ctrl+M` 搜索同一个请求编号，点击任意结果回到对应原文。 |
+| 提交缺陷时只需要几行证据 | 选择上下文范围，点盾牌检查脱敏预览，修改后再复制。 |
+
+## 快速上手
+
+1. 按[构建与验证](#构建与验证)生成并运行 `logdock.exe`。阅读普通日志无需安装 Unreal Engine。
+2. 按 `Ctrl+O` 或拖入 UTF-8 日志。要实时查看持续写入的文件，在设置里选择“指定编辑器日志”。
+3. 按 `Ctrl+F` 搜索错误信息或请求编号。选中结果后点“上下文”，查看出错前后的操作，按 `Esc` 返回。
+
+手边没有日志时，可以把下面三行作为 UTF-8 的 `Demo.log` 打开。选中第二行，在右侧切换“请求”和“回包”，再搜索 `demo-42`。
+
+```text
+14:21:46.115 [OUT] POST /demo/drafts requestId=demo-42 {"version":7}
+14:21:46.152 [IN] Response requestId=demo-42 {"code":409,"message":"草稿版本冲突","version":7,"latestVersion":8,"retry":true}
+14:21:46.155 LogLua: Error: 保存失败，草稿版本冲突
+```
+
+## 排查示例
+
+**为什么第一次保存失败，重试却成功了？** 三张截图均来自运行中的 LogDock，文件名、接口、编号和内容全部由演示程序生成。
+
+在首页截图中，`Client.log` 第 9 行的回包显示 `409`。客户端提交的是版本 `7`，服务端已有版本 `8`。右侧的 `37 ms` 是请求与回包两条日志之间的时间差。
+
+同时打开 `Gateway.log` 和 `Server.log`，点击接口详情里的“跨文件查找相同编号”图标。下图中，`demo-42` 经过网关到达文档服务，服务端第 4 行记录了拒绝覆盖新版本的原因。
+
+![跨文件时间线按毫秒排列同一次保存请求的十条记录，服务器拒绝旧版写入](docs/timeline.png)
+
+回到客户端原文，可以看到客户端拉取最新版本、合并修改，再用新编号 `demo-43` 重试，收到 `200`，版本更新到 `9`。只搜索第一次的请求编号会漏掉这次重试。
+
+要把失败现场发给同事，选中第 9 行，选择“前后 3 行”并点击盾牌。预览里 `userId` 已遮盖，版本和错误码仍可读。**发送前仍需手动检查业务内容。**
+
+![脱敏预览保留出错前后的七行日志，隐藏用户编号](docs/privacy.png)
 
 ## 日常使用
 
@@ -56,13 +102,17 @@
 
 ## 构建与验证
 
-需要 Windows x64、MSVC C++ 工具和 Windows SDK、WebView2、Rust stable MSVC、Node.js 和 npm。
+需要 Windows x64、MSVC C++ 工具和 Windows SDK、WebView2、Rust stable MSVC、Node.js 和 npm。在仓库根目录打开 PowerShell。内存紧张时可在构建前设置 `$env:CARGO_BUILD_JOBS='1'`。
 
 ```powershell
 npm ci
 npm run desktop
+.\src-tauri\target\release\logdock.exe
+```
+
+可选验证。`npm test` 运行常规测试，最后一条命令会在临时目录写入约 1 GiB 的合成日志。
+
+```powershell
 npm test
 cargo test --manifest-path src-tauri/Cargo.toml --locked --release -- --ignored --nocapture
 ```
-
-默认可执行文件为 `src-tauri\target\release\logdock.exe`。最后一条命令会在临时目录写入约 1 GiB 的合成日志。内存紧张时可在当前终端设置 `$env:CARGO_BUILD_JOBS='1'`。
